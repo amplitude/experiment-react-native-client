@@ -4,6 +4,8 @@
 #import <RNExperimentReactNativeClientSpec/RNExperimentReactNativeClientSpec.h>
 #endif
 
+// Codegen emits the spec as a C++ header inside the ReactCodegen pod, not as a
+// Swift module, so the TurboModule bridge must live here. Swift holds only the logic.
 @interface ExperimentReactNativeClientImpl : NSObject
 - (void)getApplicationContext:(RCTPromiseResolveBlock)resolve
                     rejecter:(RCTPromiseRejectBlock)reject;
