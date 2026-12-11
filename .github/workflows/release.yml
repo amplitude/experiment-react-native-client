@@ -54,7 +54,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          yarn release --dry-run --ci --npm.skipChecks
+          # release-it leaves the current version in package.json during a dry run.
+          # Preview the tarball with pack so npm does not reject the published version.
+          yarn release --dry-run --ci --no-npm.publish
+          npm pack --dry-run --ignore-scripts
 
       - name: Release
         if: ${{ github.event.inputs.dryRun == 'false'}}
