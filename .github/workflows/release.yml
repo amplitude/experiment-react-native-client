@@ -32,12 +32,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '20'
+          node-version: '24.24.0' # Includes npm 11 with trusted publishing
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Update npm for trusted publishing
-        run: npm install -g npm@latest
-
 
       - name: Install
         run: yarn install --frozen-lockfile
