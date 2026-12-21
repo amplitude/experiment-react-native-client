@@ -1,18 +1,9 @@
 import Foundation
 
-#if RCT_NEW_ARCH_ENABLED
-import RNExperimentReactNativeClientSpec
-#endif
-
-@objc(ExperimentReactNativeClient)
-class ExperimentReactNativeClient: NSObject {
+@objc(ExperimentReactNativeClientImpl)
+class ExperimentReactNativeClientImpl: NSObject {
 
     private let appleContextProvider = AppleContextProvider()
-
-    @objc
-    static func requiresMainQueueSetup() -> Bool {
-        return false
-    }
 
     @objc
     func getApplicationContext(
@@ -30,7 +21,3 @@ class ExperimentReactNativeClient: NSObject {
         resolve(applicationContext)
     }
 }
-
-#if RCT_NEW_ARCH_ENABLED
-extension ExperimentReactNativeClient: NativeExperimentReactNativeClientSpec {}
-#endif
