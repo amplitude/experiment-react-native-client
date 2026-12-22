@@ -9,9 +9,60 @@ on:
         default: 'true'
 
 jobs:
+  dry-run:
+    name: Release (Dry Run)
+    if: ${{ github.event.inputs.dryRun == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      # Needed for release-it to determine last tag and version history
+      - name: Fetch
+        run: git fetch --prune --unshallow --tags
+
+      - name: Cache Node Modules
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: '**/node_modules'
+          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.24.0' # Includes npm 11 with trusted publishing
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Build
+        run: yarn
+
+      - name: Test
+        run: yarn test
+
+      - name: Configure Git User
+        run: |
+          git config --global user.name amplitude-sdk-bot
+          git config --global user.email amplitude-sdk-bot@users.noreply.github.com
+
+      - name: Release (Dry Run)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # release-it leaves the current version in package.json during a dry run.
+          # Preview the tarball with pack so npm does not reject the published version.
+          yarn release --dry-run --ci --no-npm.publish
+          npm pack --dry-run --ignore-scripts
+
   release:
     name: Release
+    if: ${{ github.event.inputs.dryRun == 'false' }}
     runs-on: ubuntu-latest
+    environment: npm-release
     permissions:
       id-token: write
       contents: write
@@ -49,18 +100,7 @@ jobs:
           git config --global user.name amplitude-sdk-bot
           git config --global user.email amplitude-sdk-bot@users.noreply.github.com
 
-      - name: Release (Dry Run)
-        if: ${{ github.event.inputs.dryRun == 'true'}}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # release-it leaves the current version in package.json during a dry run.
-          # Preview the tarball with pack so npm does not reject the published version.
-          yarn release --dry-run --ci --no-npm.publish
-          npm pack --dry-run --ignore-scripts
-
       - name: Release
-        if: ${{ github.event.inputs.dryRun == 'false'}}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
