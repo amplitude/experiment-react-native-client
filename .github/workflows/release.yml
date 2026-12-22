@@ -62,6 +62,9 @@ jobs:
     name: Release
     if: ${{ github.event.inputs.dryRun == 'false' }}
     runs-on: ubuntu-latest
+    # The npm trusted publisher for this package must name this environment
+    # (workflow release.yml, environment npm-release). Update the npm entry in
+    # the same window as this change and before the next real release.
     environment: npm-release
     permissions:
       id-token: write
