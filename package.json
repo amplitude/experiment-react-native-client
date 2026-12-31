@@ -148,6 +148,9 @@
     }
   },
   "resolutions": {
-    "**/basic-ftp": "^6.2.6"
+    "**/basic-ftp": "^6.2.6",
+    "**/release-it/lodash": "4.17.23",
+    "**/release-it/semver": "7.8.6",
+    "**/@commitlint/is-ignored/semver": "7.8.6"
   }
 }
